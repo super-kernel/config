@@ -130,7 +130,7 @@ bool(true)
 
 ## 文档
 
-开发者文档用完整示例介绍配置来源、具名配置项、默认项、加载、组件中的校验、工厂方法以及各种错误，并说明不要这样做的事情：[SuperKernel Config](https://github.com/super-kernel/.github/blob/main/docs/components/config.zh-CN.md)。
+开发者文档用完整示例介绍配置来源、具名配置项、默认项、加载、组件中的校验、工厂方法以及各种错误，并说明不要这样做的事情：[SuperKernel Config](https://github.com/super-kernel/.github/blob/main/docs/zh-CN/components/config.md)。
 
 ## 许可证
 
