@@ -130,7 +130,7 @@ bool(true)
 
 ## Documentation
 
-The developer documentation describes sources, named items, defaults, loading, validation in components, provisions, and the errors with complete examples and what not to do: [SuperKernel Config](https://github.com/super-kernel/.github/blob/main/docs/components/config.md).
+The developer documentation describes sources, named items, defaults, loading, validation in components, provisions, and the errors with complete examples and what not to do: [SuperKernel Config](https://github.com/super-kernel/.github/blob/main/docs/en/components/config.md).
 
 ## License
 
