@@ -20,12 +20,13 @@ use SuperKernel\Annotator\Model\PackageAnnotations;
 use SuperKernel\Attribute\Provision;
 use SuperKernel\Config\Collector\ProvisionCollector;
 use SuperKernel\Config\Tests\Fixture\ProvisionMethods;
-use SuperKernel\Config\Tests\Support\ProvisionContainerFactory;
 use SuperKernel\Contract\AnnotationCollectorInterface;
 use SuperKernel\Contract\ReflectorInterface;
 use SuperKernel\Reflector\Reflector;
+use SuperKernel\Testing\TestContainer;
 
 use function array_keys;
+use function array_values;
 use function class_exists;
 
 final class ProvisionCollectorTest extends TestCase
@@ -218,8 +219,16 @@ final class ProvisionCollectorTest extends TestCase
      */
     private function package(string $name, string $class): PackageAnnotations
     {
-        $record = ProvisionContainerFactory::declaredAttributes($class);
+        $record = array_values(TestContainer::collector([
+            $class,
+        ])->getPackages())[0];
 
-        return new PackageAnnotations($name, null, $record['classes'], $record['methods'], $record['properties']);
+        return new PackageAnnotations(
+            $name,
+            null,
+            $record->classAttributes(),
+            $record->methodAttributes(),
+            $record->propertyAttributes(),
+        );
     }
 }

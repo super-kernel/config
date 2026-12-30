@@ -11,8 +11,8 @@ use SuperKernel\Config\Resolver\ProvisionResolver;
 use SuperKernel\Config\Tests\Fixture\ConfigurationValue;
 use SuperKernel\Config\Tests\Fixture\ProvisionFactory;
 use SuperKernel\Contract\ContainerInterface;
+use SuperKernel\Di\Contract\DefinitionInterface;
 use SuperKernel\Di\Contract\ResolverFactoryInterface;
-use SuperKernel\Di\Definition\ClassDefinition;
 use SuperKernel\Di\Definition\MethodDefinition;
 use SuperKernel\Di\Exception\ResolutionException;
 use Throwable;
@@ -25,7 +25,12 @@ final class ProvisionResolverTest extends TestCase
         $container = $this->createMock(ContainerInterface::class);
         $container->expects(self::never())->method('get');
         $resolver = new ProvisionResolver($container);
-        $definition = new ClassDefinition(stdClass::class);
+        $definition = new class() implements DefinitionInterface {
+            public function identifier(): string
+            {
+                return stdClass::class;
+            }
+        };
         self::assertFalse($resolver->support($definition));
         $this->expectException(ResolutionException::class);
 

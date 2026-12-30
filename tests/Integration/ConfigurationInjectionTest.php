@@ -8,12 +8,8 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use ReflectionException;
 use Stringable;
-use SuperKernel\Annotator\AnnotationCollector;
-use SuperKernel\Annotator\Model\AttributeMetadata;
-use SuperKernel\Annotator\Model\PackageAnnotations;
 use SuperKernel\Config\Exception\ConfigurationNotFoundException;
 use SuperKernel\Config\Provider\ConfigProvider;
 use SuperKernel\Config\Tests\Fixture\ApplicationConfig;
@@ -23,17 +19,8 @@ use SuperKernel\Config\Tests\Fixture\Provider\ValidatedConfigProvider;
 use SuperKernel\Context\ApplicationContext;
 use SuperKernel\Contract\ConfigInterface;
 use SuperKernel\Di\Container;
-use SuperKernel\Di\Definer\ClassDefiner;
-use SuperKernel\Di\Definer\FactoryDefiner;
-use SuperKernel\Di\Definer\ProviderDefiner;
 use SuperKernel\Di\Exception\ResolutionException;
-use SuperKernel\Di\PropertyHandler\AutowiredPropertyHandler;
-use SuperKernel\Di\Resolver\ClassResolver;
-use SuperKernel\Di\Resolver\FactoryResolver;
-use SuperKernel\Di\Resolver\MethodResolver;
-use SuperKernel\Di\Resolver\PropertyResolver;
-use SuperKernel\Di\Resolver\ProviderResolver;
-use SuperKernel\Reflector\Provider\ReflectorProvider;
+use SuperKernel\Testing\TestContainer;
 use Throwable;
 
 #[RunTestsInSeparateProcesses]
@@ -135,30 +122,14 @@ final class ConfigurationInjectionTest extends TestCase
     private function container(bool $declareSource = true, ?string $source = null): Container
     {
         $classes = [
-            ProviderDefiner::class,
-            FactoryDefiner::class,
-            ClassDefiner::class,
-            FactoryResolver::class,
-            ProviderResolver::class,
-            ClassResolver::class,
-            PropertyResolver::class,
-            MethodResolver::class,
-            AutowiredPropertyHandler::class,
-            ReflectorProvider::class,
             ConfigProvider::class,
             ValidatedConfigProvider::class,
         ];
+
         if ($declareSource) {
             $classes[] = $source ?? ApplicationConfig::class;
         }
-        $metadata = [];
-        foreach ($classes as $class) {
-            foreach (new ReflectionClass($class)->getAttributes() as $attribute) {
-                $metadata[$class][] = new AttributeMetadata($attribute->newInstance());
-            }
-        }
-        return new Container(new AnnotationCollector([
-            new PackageAnnotations('super-kernel/config-test', null, $metadata, [], []),
-        ]));
+
+        return TestContainer::create($classes);
     }
 }
