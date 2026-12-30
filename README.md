@@ -125,7 +125,7 @@ bool(true)
 - Every declaration is checked when `ConfigInterface` is first created. An invalid one raises `SuperKernel\Config\Exception\InvalidConfigurationException`, such as `Configuration contract Src\Mail\MailConfig is declared by both Src\Mail\AppMailConfig and Src\Mail\OtherMailConfig.`, and `ConfigInterface` cannot be created.
 - `get()` returns `null` for an undeclared class, interface, or name. For a source with several items and no default, `get()` without a name raises `SuperKernel\Config\Exception\ConfigurationNotFoundException`; named lookups still work.
 - A source that needs, directly or indirectly, an item it is itself providing raises `SuperKernel\Config\Exception\CircularConfigurationDependencyException`, such as `Circular configuration dependency detected: Src\A -> Src\B -> Src\A.`
-- Two `#[Provision]` methods for one service name make the container unable to resolve any entry it has not created yet.
+- Two `#[Provision]` methods for one service name make the container unable to resolve any entry it has not created yet. The first call of DI's `DefinitionFactoryInterface::get()` raises the error whatever the identifier, with `Provision for <name> is declared by both <class>::<method> and <class>::<method>.` as its innermost previous exception.
 - All exceptions of the package are PSR-11 container exceptions. Run `skernel build` again after adding or changing a declaration, or start with `skernel run`, which builds first.
 
 ## Documentation

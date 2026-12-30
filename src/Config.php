@@ -26,6 +26,12 @@ use function interface_exists;
 use function is_string;
 use function sprintf;
 
+/**
+ * The configuration registry: validates source declarations once and loads each item lazily on its first lookup.
+ *
+ * Sources and their dependencies are resolved through the injected container; items are retained for the
+ * life of the registry.
+ */
 final class Config implements ConfigInterface
 {
     /** @var array<class-string, ConfigurationDefinition> */
@@ -44,7 +50,10 @@ final class Config implements ConfigInterface
     private array $resolving = [];
 
     /**
-     * @param array<class-string, class-string> $sources
+     * @param array<class-string, class-string> $sources Source class for each declared contract
+     *
+     * @throws InvalidConfigurationException When a key is not an existing class or interface, or a source is not an
+     *                                       existing, reflectable class
      */
     public function __construct(
         array                               $sources,

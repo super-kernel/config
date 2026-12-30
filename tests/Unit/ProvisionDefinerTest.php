@@ -18,7 +18,12 @@ use SuperKernel\Config\Tests\Fixture\ProvisionFactory;
 use SuperKernel\Config\Tests\Fixture\ProvisionProduct;
 use SuperKernel\Config\Tests\Support\ProvisionContainerFactory;
 use SuperKernel\Contract\AnnotationCollectorInterface;
+use SuperKernel\Di\Contract\DefinitionFactoryInterface;
 use SuperKernel\Di\Exception\NotFoundException;
+use SuperKernel\Di\Exception\ResolutionException;
+use Throwable;
+
+use function sprintf;
 
 final class ProvisionDefinerTest extends TestCase
 {
@@ -110,6 +115,52 @@ final class ProvisionDefinerTest extends TestCase
         new ProvisionDefiner(ProvisionContainerFactory::collector([
             $factory::class,
         ]));
+    }
+
+    /**
+     * An application build relies on this: has() reports the failure as false, while the first lookup through the
+     * container's definition factory raises it with the duplicate as its innermost cause.
+     *
+     * @throws Throwable When fixture setup fails
+     */
+    public function testFirstContainerLookupRaisesADuplicateProvisionNamingBothMethods(): void
+    {
+        $factory = new class() {
+            #[Provision('duplicate')]
+            public function first(): stdClass
+            {
+                return new stdClass();
+            }
+
+            #[Provision('duplicate')]
+            public function second(): stdClass
+            {
+                return new stdClass();
+            }
+        };
+        $container = ProvisionContainerFactory::create([
+            $factory::class,
+        ]);
+
+        self::assertFalse($container->has('duplicate'));
+
+        try {
+            $container->get(DefinitionFactoryInterface::class)->get('any-identifier');
+            self::fail('Expected the duplicate provision to fail the first lookup.');
+        } catch (ResolutionException $exception) {
+            $cause = $exception;
+
+            while (null !== $cause->getPrevious()) {
+                $cause = $cause->getPrevious();
+            }
+
+            self::assertInstanceOf(InvalidConfigurationException::class, $cause);
+            self::assertSame(sprintf(
+                'Provision for duplicate is declared by both %s::first and %s::second.',
+                $factory::class,
+                $factory::class,
+            ), $cause->getMessage());
+        }
     }
 
     /** @return iterable<string, array{class-string, string}> */
