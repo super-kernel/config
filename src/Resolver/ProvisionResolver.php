@@ -21,6 +21,13 @@ use function get_debug_type;
 use function is_array;
 use function sprintf;
 
+/**
+ * Creates a #[Provision] entry by invoking its factory method with injected arguments.
+ *
+ * DI discovers it through #[Resolver].
+ *
+ * @internal
+ */
 #[Resolver(priority: 400)]
 final readonly class ProvisionResolver implements ResolverInterface
 {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SuperKernel\Config\Provider;
 
+use Psr\Container\ContainerInterface;
 use ReflectionException;
 use SuperKernel\Attribute\Configuration;
 use SuperKernel\Attribute\FactoryProvider;
@@ -26,12 +27,20 @@ use function is_a;
 use function is_subclass_of;
 use function sort;
 use function sprintf;
-use function SuperKernel\Support\make;
 
+/**
+ * Validates every collected Configuration declaration and creates the registry bound to the resolving container.
+ *
+ * DI discovers it through #[FactoryProvider].
+ *
+ * @internal
+ */
 #[FactoryProvider(ConfigInterface::class)]
 final readonly class ConfigProvider
 {
     /**
+     * Sources and their dependencies are later resolved through the container that resolves this provider.
+     *
      * @throws InvalidConfigurationException When a Configuration source cannot be reflected or instantiated, its
      *                                       contract is missing, incompatible, or ambiguous, or two sources declare
      *                                       the same contract
@@ -39,6 +48,7 @@ final readonly class ConfigProvider
     public function __invoke(
         AnnotationCollectorInterface $annotationCollector,
         ReflectorInterface           $reflector,
+        ContainerInterface           $container,
     ): ConfigInterface
     {
         /** @var array<class-string, class-string> $declarations */
@@ -129,8 +139,6 @@ final readonly class ConfigProvider
             $declarations[$interface] = $implementation;
         }
 
-        return make(Config::class, [
-            'sources' => $declarations,
-        ]);
+        return new Config($declarations, $container, $reflector);
     }
 }

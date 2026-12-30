@@ -19,6 +19,13 @@ use function class_exists;
 use function interface_exists;
 use function sprintf;
 
+/**
+ * Defines the container entries that #[Provision] methods create.
+ *
+ * DI discovers it through #[Definer].
+ *
+ * @internal
+ */
 #[Definer(priority: 50)]
 final readonly class ProvisionDefiner implements DefinerInterface
 {

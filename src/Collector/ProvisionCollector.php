@@ -10,6 +10,9 @@ use SuperKernel\Attribute\Provision;
 use SuperKernel\Contract\AnnotationCollectorInterface;
 use SuperKernel\Contract\ReflectorInterface;
 
+/**
+ * Lists the collected #[Provision] methods with their service names and return types without calling them.
+ */
 final readonly class ProvisionCollector
 {
     /**

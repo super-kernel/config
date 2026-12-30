@@ -56,6 +56,22 @@ final class ConfigurationInjectionTest extends TestCase
     }
 
     /** @throws Throwable when the configuration or DI graph cannot be resolved */
+    public function testEachContainerLoadsItsSourcesThroughItsOwnConfig(): void
+    {
+        $first = $this->container();
+        $second = $this->container();
+        ApplicationContext::setContainer($second);
+
+        $source = $first->get(ApplicationConfig::class);
+        $registry = $first->get(ConfigInterface::class);
+        self::assertInstanceOf(ConfigInterface::class, $registry);
+
+        self::assertSame($source, $registry->get(Stringable::class));
+        self::assertNotSame($registry, $second->get(ConfigInterface::class));
+        self::assertNotSame($source, $second->get(ApplicationConfig::class));
+    }
+
+    /** @throws Throwable when the configuration or DI graph cannot be resolved */
     public function testInjectsTheValidatedSourceThroughBothConstructorAndProperty(): void
     {
         $container = $this->container();
@@ -141,11 +157,8 @@ final class ConfigurationInjectionTest extends TestCase
                 $metadata[$class][] = new AttributeMetadata($attribute->newInstance());
             }
         }
-        $container = new Container(new AnnotationCollector([
+        return new Container(new AnnotationCollector([
             new PackageAnnotations('super-kernel/config-test', null, $metadata, [], []),
         ]));
-        ApplicationContext::setContainer($container);
-
-        return $container;
     }
 }

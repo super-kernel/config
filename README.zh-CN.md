@@ -125,7 +125,7 @@ bool(true)
 - 每个声明都在第一次创建 `ConfigInterface` 时检查。无效的声明会抛出 `SuperKernel\Config\Exception\InvalidConfigurationException`，例如 `Configuration contract Src\Mail\MailConfig is declared by both Src\Mail\AppMailConfig and Src\Mail\OtherMailConfig.`，并且 `ConfigInterface` 无法被创建。
 - 对于未声明的类、接口或名称，`get()` 返回 `null`。对于有多个配置项但没有默认项的来源，不带名称调用 `get()` 会抛出 `SuperKernel\Config\Exception\ConfigurationNotFoundException`；按名称查找仍然可用。
 - 直接或间接需要自己正在提供的配置项的来源会抛出 `SuperKernel\Config\Exception\CircularConfigurationDependencyException`，例如 `Circular configuration dependency detected: Src\A -> Src\B -> Src\A.`。
-- 两个 `#[Provision]` 方法声明同一个服务名称时，容器将无法解析任何尚未创建的条目。
+- 两个 `#[Provision]` 方法声明同一个服务名称时，容器将无法解析任何尚未创建的条目。第一次调用 DI 的 `DefinitionFactoryInterface::get()` 时，无论标识符是什么，都会抛出该错误，其最内层的前一个异常（previous）带有 `Provision for <name> is declared by both <class>::<method> and <class>::<method>.` 消息。
 - 本包的所有异常都是 PSR-11 容器异常。添加或修改声明之后，请重新运行 `skernel build`，或者用会先构建的 `skernel run` 启动。
 
 ## 文档

@@ -6,6 +6,13 @@ namespace SuperKernel\Config\Definition;
 
 use SuperKernel\Di\Contract\DefinitionInterface;
 
+/**
+ * Identifies a container entry created by one #[Provision] method of a factory class.
+ *
+ * Created by ProvisionDefiner and resolved by ProvisionResolver.
+ *
+ * @internal
+ */
 final readonly class ProvisionDefinition implements DefinitionInterface
 {
     /**

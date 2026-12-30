@@ -47,7 +47,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $source::class => $this->metadata(ConcreteOption::class),
             ]),
-            $this->context([
+            ...$this->context([
                 $source::class => $source,
             ], $resolved),
         );
@@ -80,7 +80,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $source::class => $this->metadata(Stringable::class),
             ]),
-            $this->context([
+            ...$this->context([
                 $source::class => $source,
             ], $resolved),
         );
@@ -103,7 +103,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $source::class => $this->metadata(),
             ]),
-            $this->context([], $resolved),
+            ...$this->context([], $resolved),
         );
     }
 
@@ -116,7 +116,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $source::class => $this->metadata(),
             ]),
-            $this->context([
+            ...$this->context([
                 $source::class => $source,
             ], $resolved),
         );
@@ -145,7 +145,7 @@ final class ConfigProviderTest extends TestCase
                 $explicit::class => $this->metadata(Stringable::class),
                 $inferred::class => $this->metadata(),
             ]),
-            $this->context([
+            ...$this->context([
                 $explicit::class => $explicit,
                 $inferred::class => $inferred,
             ], $resolved),
@@ -177,7 +177,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $configuration::class => $this->metadata(),
             ]),
-            $this->context([
+            ...$this->context([
                 $configuration::class => $configuration,
             ], $resolved),
         );
@@ -212,7 +212,7 @@ final class ConfigProviderTest extends TestCase
                     $valid::class     => $this->metadata(),
                     $ambiguous::class => $this->metadata(),
                 ]),
-                $this->context([
+                ...$this->context([
                     $valid::class     => $valid,
                     $ambiguous::class => $ambiguous,
                 ], $resolved),
@@ -249,7 +249,7 @@ final class ConfigProviderTest extends TestCase
                 $first::class  => $this->metadata(),
                 $second::class => $this->metadata(),
             ]),
-            $this->context([], $resolved),
+            ...$this->context([], $resolved),
         );
     }
 
@@ -270,7 +270,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $configuration::class => $this->metadata(stdClass::class),
             ]),
-            $this->context([], $resolved),
+            ...$this->context([], $resolved),
         );
     }
 
@@ -291,7 +291,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $configuration::class => $this->metadata(Countable::class),
             ]),
-            $this->context([], $resolved),
+            ...$this->context([], $resolved),
         );
     }
 
@@ -318,7 +318,7 @@ final class ConfigProviderTest extends TestCase
                 $this->collector([
                     $configuration::class => $this->metadata(),
                 ]),
-                $this->context([], $resolved, $failure),
+                ...$this->context([], $resolved, $failure),
             );
             $config->get(Stringable::class);
             self::fail('Source loading failure must be wrapped.');
@@ -348,7 +348,7 @@ final class ConfigProviderTest extends TestCase
             $this->collector([
                 $configuration::class => $this->metadata(),
             ]),
-            $this->context([
+            ...$this->context([
                 $configuration::class => new stdClass(),
             ], $resolved),
         );
@@ -365,9 +365,35 @@ final class ConfigProviderTest extends TestCase
         self::assertTrue($reflection->isReadOnly());
         self::assertCount(1, $attributes);
         self::assertSame(ConfigInterface::class, $attributes[0]->newInstance()->className);
-        self::assertCount(2, $parameters);
+        self::assertCount(3, $parameters);
         self::assertSame(AnnotationCollectorInterface::class, (string) $parameters[0]->getType());
         self::assertSame(ReflectorInterface::class, (string) $parameters[1]->getType());
+        self::assertSame(ContainerInterface::class, (string) $parameters[2]->getType());
+    }
+
+    /** @throws Throwable When the item cannot be loaded through the resolving container */
+    public function testBuildsConfigOnTheResolvingContainerInsteadOfTheApplicationContext(): void
+    {
+        $source = new ConcreteConfigurationItems();
+        $resolved = [];
+        $applicationContainer = $this->createMock(ContainerInterface::class);
+        $applicationContainer->expects(self::never())->method('get');
+        $applicationContainer->expects(self::never())->method('has');
+        ApplicationContext::setContainer($applicationContainer);
+
+        $config = new ConfigProvider()(
+            $this->collector([
+                $source::class => $this->metadata(ConcreteOption::class),
+            ]),
+            ...$this->context([
+                $source::class => $source,
+            ], $resolved),
+        );
+
+        self::assertInstanceOf(ConcreteOption::class, $config->get(ConcreteOption::class));
+        self::assertSame([
+            $source::class,
+        ], $resolved);
     }
 
     /**
@@ -387,12 +413,14 @@ final class ConfigProviderTest extends TestCase
     /**
      * @param array<class-string, object> $entries
      * @param list<class-string>          $resolved
+     *
+     * @return array{ReflectorInterface, ContainerInterface} The provider's reflector and resolving container
      */
     private function context(
         array      $entries,
         array     &$resolved,
         ?Throwable $failure = null,
-    ): ReflectorInterface
+    ): array
     {
         $reflector = new ReflectorProvider()();
         $container = $this->createStub(ContractContainerInterface::class);
@@ -436,9 +464,10 @@ final class ConfigProviderTest extends TestCase
             },
         );
 
-        ApplicationContext::setContainer($container);
-
-        return $reflector;
+        return [
+            $reflector,
+            $container,
+        ];
     }
 
     /** @return non-empty-list<AttributeMetadata<Configuration>> */
