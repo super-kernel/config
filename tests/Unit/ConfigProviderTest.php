@@ -29,7 +29,6 @@ use SuperKernel\Contract\AnnotationCollectorInterface;
 use SuperKernel\Contract\ConfigInterface;
 use SuperKernel\Contract\ContainerInterface as ContractContainerInterface;
 use SuperKernel\Contract\ReflectorInterface;
-use SuperKernel\Di\Resolver\MethodResolver;
 use SuperKernel\Reflector\Provider\ReflectorProvider;
 use Throwable;
 use Traversable;
@@ -424,7 +423,6 @@ final class ConfigProviderTest extends TestCase
     {
         $reflector = new ReflectorProvider()();
         $container = $this->createStub(ContractContainerInterface::class);
-        $resolver = new MethodResolver($container);
         $container->method('has')->willReturnCallback(
             static fn(string $id): bool => ContainerInterface::class === $id
                 || ReflectorInterface::class === $id,
@@ -436,12 +434,7 @@ final class ConfigProviderTest extends TestCase
                 $failure,
                 $container,
                 $reflector,
-                $resolver,
             ): object {
-                if (MethodResolver::class === $id) {
-                    return $resolver;
-                }
-
                 if (ContainerInterface::class === $id) {
                     return $container;
                 }
