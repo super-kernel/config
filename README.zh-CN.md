@@ -99,7 +99,7 @@ var_dump($mail === $config->get(MailConfig::class, 'default'));
 
 ```bash
 skernel build
-php bin/config.php
+skernel php bin/config.php
 ```
 
 它会打印：

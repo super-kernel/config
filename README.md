@@ -99,7 +99,7 @@ Build the project and run the script:
 
 ```bash
 skernel build
-php bin/config.php
+skernel php bin/config.php
 ```
 
 It prints:
